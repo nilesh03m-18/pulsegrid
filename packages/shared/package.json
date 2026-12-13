@@ -8,6 +8,11 @@
       "@pulsegrid/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./ssrf": {
+      "@pulsegrid/source": "./src/ssrf.ts",
+      "types": "./dist/ssrf.d.ts",
+      "import": "./dist/ssrf.js"
     }
   },
   "scripts": {

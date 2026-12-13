@@ -4,7 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx --conditions=@pulsegrid/source watch src/index.ts",
+    "dev": "tsx watch --conditions=@pulsegrid/source src/index.ts",
+    "dev:ap-south": "tsx watch --conditions=@pulsegrid/source src/index.ts --region=ap-south-1",
+    "dev:us-east": "tsx watch --conditions=@pulsegrid/source src/index.ts --region=us-east-1",
+    "dev:eu-central": "tsx watch --conditions=@pulsegrid/source src/index.ts --region=eu-central-1",
+    "start": "node dist/index.js",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -14,6 +18,7 @@
     "@pulsegrid/db": "workspace:*",
     "@pulsegrid/shared": "workspace:*",
     "bullmq": "^5.50.0",
-    "ioredis": "^5.6.1"
+    "ioredis": "^5.6.1",
+    "zod": "^3.24.2"
   }
 }

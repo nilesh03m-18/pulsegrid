@@ -1,21 +1,56 @@
 import { describe, expect, it } from "vitest";
 import {
   ALERT_CHANNEL_TYPES,
+  ALERT_QUEUE_NAME,
   INCIDENT_STATUSES,
   MONITOR_HTTP_METHODS,
   MONITOR_REGIONS,
+  PROBE_QUEUE_NAMES,
   QUEUE_NAMES,
   alertChannelTypeSchema,
+  alertJobPayloadSchema,
+  getMonitorFailureKey,
+  getMonitorLiveChannel,
+  getProbeQueueName,
+  getProbeSchedulerId,
   incidentStatusSchema,
+  liveTelemetryEventSchema,
   monitorHttpMethodSchema,
   monitorRegionSchema,
   parseHealthResponse,
+  probeJobPayloadSchema,
 } from "./index.js";
 
 describe("@pulsegrid/shared starter contracts", () => {
-  it("exposes canonical BullMQ queue names", () => {
-    expect(QUEUE_NAMES.probe).toBe("pulsegrid:probe");
-    expect(QUEUE_NAMES.alert).toBe("pulsegrid:alert");
+  it("exposes colon-free region-scoped probe queues and alert queue names", () => {
+    expect(PROBE_QUEUE_NAMES).toEqual({
+      "ap-south-1": "probe-ap-south-1",
+      "us-east-1": "probe-us-east-1",
+      "eu-central-1": "probe-eu-central-1",
+    });
+    expect(ALERT_QUEUE_NAME).toBe("alert-jobs");
+    expect(QUEUE_NAMES).toEqual({
+      probeApSouth1: "probe-ap-south-1",
+      probeUsEast1: "probe-us-east-1",
+      probeEuCentral1: "probe-eu-central-1",
+      alert: "alert-jobs",
+    });
+
+    for (const queueName of Object.values(QUEUE_NAMES)) {
+      expect(queueName.includes(":")).toBe(false);
+    }
+
+    const monitorId = "00000000-0000-4000-8000-000000000101";
+    expect(getProbeQueueName("us-east-1")).toBe("probe-us-east-1");
+    expect(getProbeSchedulerId(monitorId, "ap-south-1")).toBe(
+      `monitor-${monitorId}-ap-south-1`,
+    );
+    expect(getMonitorLiveChannel(monitorId)).toBe(
+      `telemetry:live:${monitorId}`,
+    );
+    expect(getMonitorFailureKey(monitorId)).toBe(
+      `monitor:failures:${monitorId}`,
+    );
   });
 
   it("validates a well-formed health response payload", () => {
@@ -51,5 +86,61 @@ describe("@pulsegrid/shared starter contracts", () => {
     expect(monitorHttpMethodSchema.parse("HEAD")).toBe("HEAD");
     expect(monitorRegionSchema.parse("ap-south-1")).toBe("ap-south-1");
     expect(() => incidentStatusSchema.parse("CLOSED")).toThrow();
+  });
+
+  it("validates probe, alert, and live Pub/Sub telemetry schemas", () => {
+    const monitorId = "00000000-0000-4000-8000-000000000101";
+    const incidentId = "00000000-0000-4000-8000-000000000201";
+    const channelId = "00000000-0000-4000-8000-000000000301";
+    const eventId = "00000000-0000-4000-8000-000000000401";
+    const nowIso = "2026-12-13T18:00:00.000Z";
+
+    expect(
+      probeJobPayloadSchema.parse({
+        monitorId,
+        region: "ap-south-1",
+      }),
+    ).toEqual({
+      monitorId,
+      region: "ap-south-1",
+    });
+
+    expect(
+      alertJobPayloadSchema.parse({
+        eventId,
+        incidentId,
+        monitorId,
+        monitorName: "GitHub API",
+        monitorUrl: "https://api.github.com/status",
+        alertChannelId: channelId,
+        channelType: "WEBHOOK",
+        transition: "OPEN",
+        region: "ap-south-1",
+        affectedRegions: ["ap-south-1"],
+        causeSummary: "HTTP 503",
+        occurredAt: nowIso,
+        startedAt: nowIso,
+        resolvedAt: null,
+      }).transition,
+    ).toBe("OPEN");
+
+    expect(
+      liveTelemetryEventSchema.parse({
+        type: "check",
+        monitorId,
+        region: "ap-south-1",
+        checkedAt: nowIso,
+        statusCode: 200,
+        isUp: true,
+        dnsMs: 4,
+        tcpMs: 8,
+        tlsMs: 14,
+        ttfbMs: 32,
+        totalMs: 35,
+        errorCode: null,
+        errorMessage: null,
+        consecutiveFailures: 0,
+      }).type,
+    ).toBe("check");
   });
 });

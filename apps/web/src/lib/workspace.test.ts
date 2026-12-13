@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { QUEUE_NAMES } from "@pulsegrid/shared";
+import { PROBE_QUEUE_NAMES } from "@pulsegrid/shared";
 import { getWebWorkspaceStatus } from "./workspace";
 
 describe("@pulsegrid/web starter workspace", () => {
@@ -8,7 +8,7 @@ describe("@pulsegrid/web starter workspace", () => {
     expect(status).toEqual({
       status: "ok",
       service: "web",
-      probeQueue: QUEUE_NAMES.probe,
+      probeQueue: PROBE_QUEUE_NAMES["ap-south-1"],
     });
   });
 });

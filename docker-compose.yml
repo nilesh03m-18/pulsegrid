@@ -52,6 +52,56 @@ services:
     networks:
       - pulsegrid-net
 
+  worker-ap-south-1:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    container_name: pulsegrid-worker-ap-south-1
+    profiles: ["workers"]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      WORKER_REGION: ap-south-1
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-10}
+      ALERT_WORKER_CONCURRENCY: ${ALERT_WORKER_CONCURRENCY:-5}
+      ENABLE_SCHEDULER: "true"
+      ENABLE_ALERT_WORKER: "true"
+      SCHEDULER_SYNC_INTERVAL_MS: ${SCHEDULER_SYNC_INTERVAL_MS:-30000}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-pulsegrid}:${POSTGRES_PASSWORD:-pulsegrid_dev_password}@timescaledb:5432/${POSTGRES_DB:-pulsegrid}
+      REDIS_URL: redis://redis:6379
+      ALLOW_LOCAL_TARGETS: ${ALLOW_LOCAL_TARGETS:-false}
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - pulsegrid-net
+
+  worker-us-east-1:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    container_name: pulsegrid-worker-us-east-1
+    profiles: ["workers"]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      WORKER_REGION: us-east-1
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-10}
+      ENABLE_SCHEDULER: "false"
+      ENABLE_ALERT_WORKER: "false"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-pulsegrid}:${POSTGRES_PASSWORD:-pulsegrid_dev_password}@timescaledb:5432/${POSTGRES_DB:-pulsegrid}
+      REDIS_URL: redis://redis:6379
+      ALLOW_LOCAL_TARGETS: ${ALLOW_LOCAL_TARGETS:-false}
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - pulsegrid-net
+
 volumes:
   timescaledb_data:
   redis_data:

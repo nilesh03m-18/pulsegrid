@@ -1,5 +1,5 @@
 import {
-  QUEUE_NAMES,
+  PROBE_QUEUE_NAMES,
   parseHealthResponse,
   type HealthResponse,
 } from "@pulsegrid/shared";
@@ -13,6 +13,6 @@ export function getWebWorkspaceStatus(): WebWorkspaceStatus {
 
   return {
     ...health,
-    probeQueue: QUEUE_NAMES.probe,
+    probeQueue: PROBE_QUEUE_NAMES["ap-south-1"],
   };
 }
