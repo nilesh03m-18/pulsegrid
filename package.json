@@ -11,7 +11,9 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "db:migrate": "pnpm --filter @pulsegrid/db db:migrate",
+    "db:seed": "pnpm --filter @pulsegrid/db db:seed"
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",

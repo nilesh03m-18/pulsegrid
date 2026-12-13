@@ -2,11 +2,11 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: {
-    conditions: ["@pulsegrid/source", "import", "node", "default"],
+    conditions: ["@pulsegrid/source", "node", "default"],
   },
   ssr: {
     resolve: {
-      conditions: ["@pulsegrid/source", "import", "node", "default"],
+      conditions: ["@pulsegrid/source", "node", "default"],
     },
   },
   test: {

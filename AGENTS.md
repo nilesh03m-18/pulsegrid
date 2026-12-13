@@ -14,10 +14,12 @@ PulseGrid is a strict `pnpm` workspace monorepo with clean separation of concern
 | `apps/api` | `@pulsegrid/api` | Fastify v5 + TypeScript | HTTP control plane, auth, request validation, TimescaleDB reads/writes, and BullMQ job enqueueing. |
 | `apps/worker` | `@pulsegrid/worker` | BullMQ + TypeScript | Isolated background workers for scheduled HTTP probing, latency measurement, incident evaluation, and alert dispatch. |
 | `packages/shared` | `@pulsegrid/shared` | TypeScript + Zod | Single source of truth for Zod schemas, BullMQ job payload contracts, domain status enums, and the SSRF validator. |
+| `packages/db` | `@pulsegrid/db` | Drizzle ORM + `pg` + TimescaleDB | PostgreSQL 18 / TimescaleDB schemas, SQL migrations, typed client factories, and telemetry query helpers. Consumed by `apps/api` and `apps/worker` only. |
 
 ### Dependency & Import Rules
 - Always link internal workspaces with the `"workspace:*"` protocol.
 - Cross-app imports (`apps/api` importing from `apps/web` or `apps/worker`) are forbidden. Shared contracts MUST live in `packages/shared`.
+- `apps/web` MUST NEVER import `@pulsegrid/db` or connect directly to PostgreSQL/TimescaleDB or Redis.
 - Never duplicate validation schemas or queue payload types across apps; import them from `@pulsegrid/shared`.
 
 ---

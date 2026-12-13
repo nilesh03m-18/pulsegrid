@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { QUEUE_NAMES, parseHealthResponse } from "./index.js";
+import {
+  ALERT_CHANNEL_TYPES,
+  INCIDENT_STATUSES,
+  MONITOR_HTTP_METHODS,
+  MONITOR_REGIONS,
+  QUEUE_NAMES,
+  alertChannelTypeSchema,
+  incidentStatusSchema,
+  monitorHttpMethodSchema,
+  monitorRegionSchema,
+  parseHealthResponse,
+} from "./index.js";
 
 describe("@pulsegrid/shared starter contracts", () => {
   it("exposes canonical BullMQ queue names", () => {
@@ -16,5 +27,29 @@ describe("@pulsegrid/shared starter contracts", () => {
     expect(() =>
       parseHealthResponse({ status: "down", service: "unknown" }),
     ).toThrow();
+  });
+
+  it("exposes canonical domain enums and Zod parsers", () => {
+    expect(INCIDENT_STATUSES).toEqual(["OPEN", "ACKNOWLEDGED", "RESOLVED"]);
+    expect(ALERT_CHANNEL_TYPES).toEqual(["WEBHOOK", "DISCORD", "SLACK"]);
+    expect(MONITOR_HTTP_METHODS).toEqual([
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+      "HEAD",
+    ]);
+    expect(MONITOR_REGIONS).toEqual([
+      "ap-south-1",
+      "us-east-1",
+      "eu-central-1",
+    ]);
+
+    expect(incidentStatusSchema.parse("OPEN")).toBe("OPEN");
+    expect(alertChannelTypeSchema.parse("DISCORD")).toBe("DISCORD");
+    expect(monitorHttpMethodSchema.parse("HEAD")).toBe("HEAD");
+    expect(monitorRegionSchema.parse("ap-south-1")).toBe("ap-south-1");
+    expect(() => incidentStatusSchema.parse("CLOSED")).toThrow();
   });
 });
