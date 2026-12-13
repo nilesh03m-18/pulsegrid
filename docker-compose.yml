@@ -1,0 +1,61 @@
+name: pulsegrid
+
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg18
+    container_name: pulsegrid-timescaledb
+    restart: unless-stopped
+    shm_size: 256m
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pulsegrid}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pulsegrid_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-pulsegrid}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - timescaledb_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER:-pulsegrid} -d $${POSTGRES_DB:-pulsegrid}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - pulsegrid-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: pulsegrid-redis
+    restart: unless-stopped
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - pulsegrid-net
+
+volumes:
+  timescaledb_data:
+  redis_data:
+
+networks:
+  pulsegrid-net:
+    driver: bridge
