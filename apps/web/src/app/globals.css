@@ -1,9 +1,55 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-chassis: #0B0D0F;
+  --color-module: #121519;
+  --color-inset: #171B21;
+  --color-hairline: #232830;
+  --color-signal-up: #10B981;
+  --color-signal-warn: #F59E0B;
+  --color-signal-down: #EF4444;
+  --color-signal-accent: #FF5500;
+}
+
 @layer base {
   html,
   body {
-    background-color: #09090b;
-    color: #f4f4f5;
+    background-color: #0B0D0F;
+    color: #F4F4F5;
+    font-family: var(--font-sans);
+    overflow-x: clip;
   }
+
+  * {
+    border-color: #232830;
+  }
+}
+
+.instrument-grid {
+  background-image:
+    linear-gradient(to right, rgba(35, 40, 48, 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(35, 40, 48, 0.35) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes sse-pulse-highlight {
+  0% {
+    background-color: rgba(255, 85, 0, 0.16);
+    border-color: #FF5500;
+  }
+  55% {
+    background-color: rgba(16, 185, 129, 0.08);
+    border-color: rgba(255, 85, 0, 0.55);
+  }
+  100% {
+    background-color: transparent;
+    border-color: #232830;
+  }
+}
+
+.sse-flash {
+  animation: sse-pulse-highlight 1200ms ease-out;
 }
