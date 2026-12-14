@@ -26,6 +26,10 @@ export const QUEUE_NAMES = {
 
 export type QueueName = (typeof QUEUE_NAMES)[keyof typeof QUEUE_NAMES];
 
+export const PROBE_JOB_NAME = "execute-probe" as const;
+export const MONITOR_LIVE_CHANNEL_PREFIX = "telemetry:live:" as const;
+export const MONITOR_LIVE_CHANNEL_PATTERN = "telemetry:live:*" as const;
+
 export function getProbeQueueName(region: MonitorRegion): ProbeQueueName {
   return PROBE_QUEUE_NAMES[region];
 }
@@ -38,7 +42,7 @@ export function getProbeSchedulerId(
 }
 
 export function getMonitorLiveChannel(monitorId: string): string {
-  return `telemetry:live:${monitorId}`;
+  return `${MONITOR_LIVE_CHANNEL_PREFIX}${monitorId}`;
 }
 
 export function getMonitorFailureKey(monitorId: string): string {

@@ -4,11 +4,15 @@ import {
   ALERT_QUEUE_NAME,
   INCIDENT_STATUSES,
   MONITOR_HTTP_METHODS,
+  MONITOR_LIVE_CHANNEL_PATTERN,
   MONITOR_REGIONS,
+  PROBE_JOB_NAME,
   PROBE_QUEUE_NAMES,
   QUEUE_NAMES,
+  alertChannelResponseSchema,
   alertChannelTypeSchema,
   alertJobPayloadSchema,
+  createMonitorBodySchema,
   getMonitorFailureKey,
   getMonitorLiveChannel,
   getProbeQueueName,
@@ -19,6 +23,8 @@ import {
   monitorRegionSchema,
   parseHealthResponse,
   probeJobPayloadSchema,
+  publicStatusResponseSchema,
+  telemetryQuerySchema,
 } from "./index.js";
 
 describe("@pulsegrid/shared starter contracts", () => {
@@ -51,6 +57,8 @@ describe("@pulsegrid/shared starter contracts", () => {
     expect(getMonitorFailureKey(monitorId)).toBe(
       `monitor:failures:${monitorId}`,
     );
+    expect(PROBE_JOB_NAME).toBe("execute-probe");
+    expect(MONITOR_LIVE_CHANNEL_PATTERN).toBe("telemetry:live:*");
   });
 
   it("validates a well-formed health response payload", () => {
@@ -142,5 +150,74 @@ describe("@pulsegrid/shared starter contracts", () => {
         consecutiveFailures: 0,
       }).type,
     ).toBe("check");
+  });
+
+  it("validates Phase 4 REST API schemas and strips private fields on public status", () => {
+    const createParsed = createMonitorBodySchema.parse({
+      name: "Core Payments API",
+      url: "https://api.example.com/health",
+    });
+    expect(createParsed.method).toBe("GET");
+    expect(createParsed.regions).toEqual(["ap-south-1"]);
+    expect(createParsed.intervalSeconds).toBe(60);
+
+    expect(() =>
+      createMonitorBodySchema.parse({
+        name: "Bad Dupes",
+        url: "https://api.example.com/health",
+        regions: ["ap-south-1", "ap-south-1"],
+      }),
+    ).toThrow();
+
+    expect(telemetryQuerySchema.parse({}).range).toBe("24h");
+    expect(telemetryQuerySchema.parse({ range: "30d" }).range).toBe("30d");
+    expect(() => telemetryQuerySchema.parse({ range: "90d" })).toThrow();
+
+    const channelDto = alertChannelResponseSchema.parse({
+      id: "00000000-0000-4000-8000-000000000301",
+      type: "WEBHOOK",
+      targetUrl: "https://hooks.example.com/alert",
+      hasSecret: true,
+      isEnabled: true,
+      createdAt: "2026-12-14T00:00:00.000Z",
+    });
+    expect(channelDto.hasSecret).toBe(true);
+
+    const monitorSummary = {
+      id: "00000000-0000-4000-8000-000000000101",
+      name: "GitHub API",
+      slug: "github-api",
+      method: "GET",
+      regions: ["ap-south-1", "us-east-1"],
+      intervalSeconds: 60,
+      isPaused: false,
+      operationalStatus: "OPERATIONAL",
+      uptime90dPercent: 99.95,
+      lastCheckedAt: "2026-12-14T00:00:00.000Z",
+      lastLatencyMs: 42,
+      headersJson: { Authorization: "Bearer secret" },
+      userId: "10000000-0000-4000-8000-000000000001",
+    };
+
+    const publicParsed = publicStatusResponseSchema.parse({
+      slug: "github-api",
+      overallStatus: "OPERATIONAL",
+      updatedAt: "2026-12-14T00:00:00.000Z",
+      monitor: monitorSummary,
+      monitors: [monitorSummary],
+      dailyUptime: [
+        {
+          date: "2026-12-14",
+          totalChecks: 10,
+          upChecks: 10,
+          uptimePercent: 100,
+          status: "OPERATIONAL",
+        },
+      ],
+      incidents: [],
+    });
+
+    expect("headersJson" in publicParsed.monitor).toBe(false);
+    expect("userId" in publicParsed.monitor).toBe(false);
   });
 });

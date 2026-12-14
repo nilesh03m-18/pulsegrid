@@ -5,15 +5,25 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --conditions=@pulsegrid/source src/index.ts",
+    "start": "node dist/index.js",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "eslint src"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/jwt": "^10.2.9",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/swagger": "^9.10.0",
+    "@fastify/swagger-ui": "^6.1.5",
     "@pulsegrid/db": "workspace:*",
     "@pulsegrid/shared": "workspace:*",
+    "bullmq": "^5.50.0",
     "fastify": "^5.3.0",
+    "fastify-type-provider-zod": "^4.0.2",
+    "ioredis": "^5.6.1",
     "zod": "^3.24.2"
   }
 }

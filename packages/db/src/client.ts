@@ -43,3 +43,7 @@ export function createDbClient(options: DbClientOptions = {}): DbClientHandle {
     },
   };
 }
+
+export async function pingDatabase(pool: Pool): Promise<void> {
+  await pool.query("SELECT 1");
+}

@@ -1,5 +1,6 @@
+import type * as dns from "node:dns";
 import { lookup as dnsLookupDefault } from "node:dns/promises";
-import { isIP } from "node:net";
+import { isIP, type LookupFunction } from "node:net";
 
 export type SsrfErrorCode =
   | "INVALID_URL"
@@ -465,5 +466,31 @@ export async function validateTargetUrl(
     family: preferredAddress.family,
     isIpLiteral: false,
     resolvedAddresses,
+  };
+}
+
+export function createPinnedLookup(validated: ValidatedTarget): LookupFunction {
+  return (
+    _hostname: string,
+    options: dns.LookupOptions,
+    callback: (
+      err: NodeJS.ErrnoException | null,
+      address: string | dns.LookupAddress[],
+      family?: number,
+    ) => void,
+  ): void => {
+    process.nextTick(() => {
+      if (options.all === true) {
+        callback(null, [
+          {
+            address: validated.ip,
+            family: validated.family,
+          },
+        ]);
+        return;
+      }
+
+      callback(null, validated.ip, validated.family);
+    });
   };
 }

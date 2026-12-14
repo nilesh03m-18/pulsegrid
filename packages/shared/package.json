@@ -13,6 +13,11 @@
       "@pulsegrid/source": "./src/ssrf.ts",
       "types": "./dist/ssrf.d.ts",
       "import": "./dist/ssrf.js"
+    },
+    "./password": {
+      "@pulsegrid/source": "./src/password.ts",
+      "types": "./dist/password.d.ts",
+      "import": "./dist/password.js"
     }
   },
   "scripts": {

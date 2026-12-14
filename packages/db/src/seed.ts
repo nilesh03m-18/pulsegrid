@@ -1,5 +1,5 @@
-import { scryptSync } from "node:crypto";
 import { MONITOR_REGIONS, type MonitorRegion } from "@pulsegrid/shared";
+import { hashPassword } from "@pulsegrid/shared/password";
 import { eq } from "drizzle-orm";
 import type { Pool } from "pg";
 import type { PulseGridDb } from "./client.js";
@@ -168,12 +168,6 @@ function createDeterministicPrng(seed: number): () => number {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-function hashDemoPassword(password: string): string {
-  const salt = "pulsegrid_demo_salt_v1";
-  const derived = scryptSync(password, salt, 32).toString("hex");
-  return `scrypt$${salt}$${derived}`;
 }
 
 function buildDemoMonitors(userId: string): NewMonitor[] {
@@ -420,14 +414,24 @@ export async function seedDatabase(
     Math.floor(referenceDate.getTime() / (SAMPLE_INTERVAL_MINUTES * 60_000)) *
     (SAMPLE_INTERVAL_MINUTES * 60_000);
 
+  const demoPasswordHash = await hashPassword(
+    "pulsegrid-demo-password",
+    "pulsegrid_demo_salt_v1",
+  );
+
   await db
     .insert(users)
     .values({
       id: SEED_USER_ID,
       email: SEED_USER_EMAIL,
-      passwordHash: hashDemoPassword("pulsegrid-demo-password"),
+      passwordHash: demoPasswordHash,
     })
-    .onConflictDoNothing({ target: users.email });
+    .onConflictDoUpdate({
+      target: users.email,
+      set: {
+        passwordHash: demoPasswordHash,
+      },
+    });
 
   const [demoUser] = await db
     .select({ id: users.id })
